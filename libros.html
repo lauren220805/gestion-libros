@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Libro - Biblioteca</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .form-group label {
+            width: 100px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .form-group input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76,175,80,0.3);
+        }
+        
+        .buttons {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 0 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        button.modificar {
+            background-color: #ff9800;
+        }
+        
+        button.modificar:hover {
+            background-color: #e68900;
+        }
+        
+        button.eliminar {
+            background-color: #f44336;
+        }
+        
+        button.eliminar:hover {
+            background-color: #da190b;
+        }
+        
+        .table-section {
+            margin-top: 30px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .info-message {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            display: none;
+        }
+        
+        .info-message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .info-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Registrar Libro</h1>
+        
+        <div class="form-section">
+            <div class="form-group">
+                <label for="id_libro">Id_Libro:</label>
+                <input type="number" id="id_libro" placeholder="Ingrese el ID del libro">
+            </div>
+            
+            <div class="form-group">
+                <label for="titulo">Titulo:</label>
+                <input type="text" id="titulo" placeholder="Ingrese el título del libro">
+            </div>
+            
+            <div class="form-group">
+                <label for="autor">Autor:</label>
+                <input type="text" id="autor" placeholder="Ingrese el autor del libro">
+            </div>
+            
+            <div class="form-group">
+                <label for="editorial">Editorial:</label>
+                <input type="text" id="editorial" placeholder="Ingrese la editorial">
+            </div>
+            
+            <div class="form-group">
+                <label for="stock">Stock:</label>
+                <input type="number" id="stock" placeholder="Ingrese el stock disponible">
+            </div>
+            
+            <div class="buttons">
+                <button onclick="guardarLibro()">Guardar</button>
+                <button class="modificar" onclick="modificarLibro()">Modificar</button>
+                <button class="eliminar" onclick="eliminarLibro()">Eliminar</button>
+            </div>
+        </div>
+        
+        <div class="table-section">
+            <h3>Lista de Libros</h3>
+            <table id="tablaLibros">
+                <thead>
+                    <tr>
+                        <th>Id_Libro</th>
+                        <th>Titulo</th>
+                        <th>Autor</th>
+                        <th>Editorial</th>
+                        <th>Stock</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpoTabla">
+                    <!-- Los datos se cargarán aquí dinámicamente -->
+                    <tr>
+                        <td>4</td>
+                        <td>mil y una noche...</td>
+                        <td>pardo</td>
+                        <td>BBQL</td>
+                        <td>500</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="infoMessage" class="info-message"></div>
+    </div>
+
+    <script>
+        // Array para almacenar los libros (simulando una base de datos)
+        let libros = [
+            { id: 4, titulo: "mil y una noche...", autor: "pardo", editorial: "BBQL", stock: 500 }
+        ];
+        
+        // Variable para saber si estamos en modo edición
+        let editando = false;
+        let idEditando = null;
+        
+        // Función para cargar la tabla
+        function cargarTabla() {
+            const tbody = document.getElementById('cuerpoTabla');
+            tbody.innerHTML = '';
+            
+            libros.forEach(libro => {
+                const fila = tbody.insertRow();
+                fila.insertCell(0).textContent = libro.id;
+                fila.insertCell(1).textContent = libro.titulo;
+                fila.insertCell(2).textContent = libro.autor;
+                fila.insertCell(3).textContent = libro.editorial;
+                fila.insertCell(4).textContent = libro.stock;
+                
+                // Agregar evento click para seleccionar el libro
+                fila.addEventListener('click', () => seleccionarLibro(libro.id));
+                fila.style.cursor = 'pointer';
+            });
+        }
+        
+        // Función para seleccionar un libro de la tabla
+        function seleccionarLibro(id) {
+            const libro = libros.find(l => l.id === id);
+            if (libro) {
+                document.getElementById('id_libro').value = libro.id;
+                document.getElementById('titulo').value = libro.titulo;
+                document.getElementById('autor').value = libro.autor;
+                document.getElementById('editorial').value = libro.editorial;
+                document.getElementById('stock').value = libro.stock;
+                
+                editando = true;
+                idEditando = id;
+                
+                mostrarMensaje(`Libro "${libro.titulo}" seleccionado para editar/eliminar`, 'success');
+            }
+        }
+        
+        // Función para guardar un nuevo libro
+        function guardarLibro() {
+            const id = parseInt(document.getElementById('id_libro').value);
+            const titulo = document.getElementById('titulo').value;
+            const autor = document.getElementById('autor').value;
+            const editorial = document.getElementById('editorial').value;
+            const stock = parseInt(document.getElementById('stock').value);
+            
+            // Validar campos
+            if (!id || !titulo || !autor || !editorial || !stock) {
+                mostrarMensaje('Por favor complete todos los campos', 'error');
+                return;
+            }
+            
+            // Verificar si el ID ya existe
+            if (libros.some(libro => libro.id === id)) {
+                mostrarMensaje('Ya existe un libro con este ID', 'error');
+                return;
+            }
+            
+            // Agregar nuevo libro
+            libros.push({ id, titulo, autor, editorial, stock });
+            cargarTabla();
+            limpiarFormulario();
+            mostrarMensaje('Libro guardado exitosamente', 'success');
+        }
+        
+        // Función para modificar un libro existente
+        function modificarLibro() {
+            if (!editando) {
+                mostrarMensaje('Por favor seleccione un libro de la tabla para modificar', 'error');
+                return;
+            }
+            
+            const id = parseInt(document.getElementById('id_libro').value);
+            const titulo = document.getElementById('titulo').value;
+            const autor = document.getElementById('autor').value;
+            const editorial = document.getElementById('editorial').value;
+            const stock = parseInt(document.getElementById('stock').value);
+            
+            // Validar campos
+            if (!id || !titulo || !autor || !editorial || !stock) {
+                mostrarMensaje('Por favor complete todos los campos', 'error');
+                return;
+            }
+            
+            // Buscar el índice del libro a modificar
+            const index = libros.findIndex(libro => libro.id === idEditando);
+            if (index !== -1) {
+                libros[index] = { id, titulo, autor, editorial, stock };
+                cargarTabla();
+                limpiarFormulario();
+                mostrarMensaje('Libro modificado exitosamente', 'success');
+            } else {
+                mostrarMensaje('No se encontró el libro a modificar', 'error');
+            }
+        }
+        
+        // Función para eliminar un libro
+        function eliminarLibro() {
+            if (!editando) {
+                mostrarMensaje('Por favor seleccione un libro de la tabla para eliminar', 'error');
+                return;
+            }
+            
+            if (confirm('¿Está seguro de que desea eliminar este libro?')) {
+                const index = libros.findIndex(libro => libro.id === idEditando);
+                if (index !== -1) {
+                    const tituloLibro = libros[index].titulo;
+                    libros.splice(index, 1);
+                    cargarTabla();
+                    limpiarFormulario();
+                    mostrarMensaje(`Libro "${tituloLibro}" eliminado exitosamente`, 'success');
+                } else {
+                    mostrarMensaje('No se encontró el libro a eliminar', 'error');
+                }
+            }
+        }
+        
+        // Función para limpiar el formulario
+        function limpiarFormulario() {
+            document.getElementById('id_libro').value = '';
+            document.getElementById('titulo').value = '';
+            document.getElementById('autor').value = '';
+            document.getElementById('editorial').value = '';
+            document.getElementById('stock').value = '';
+            editando = false;
+            idEditando = null;
+        }
+        
+        // Función para mostrar mensajes al usuario
+        function mostrarMensaje(mensaje, tipo) {
+            const messageDiv = document.getElementById('infoMessage');
+            messageDiv.textContent = mensaje;
+            messageDiv.className = `info-message ${tipo}`;
+            messageDiv.style.display = 'block';
+            
+            // Ocultar el mensaje después de 3 segundos
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Inicializar la tabla al cargar la página
+        cargarTabla();
+        
+        // Agregar evento Enter para enviar formulario
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    if (editando) {
+                        modificarLibro();
+                    } else {
+                        guardarLibro();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
